@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAVINAHITRA — Salon de Thé</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Playwrite+MX+Guides&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --mist:  #B8CBD0;
+            --sage:  #C9E3CC;
+            --stone: #B0B9A8;
+            --moss:  #606C5A;
+            --deep:  #424340;
+            --cream: #F5F0E8;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--cream);
+            color: var(--deep);
+            font-family: "Nunito Sans", sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ── LOADER ── */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: var(--deep);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 32px;
+            transition: opacity 0.9s ease, visibility 0.9s ease;
+        }
+
+        #loader.done {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-name {
+            font-family: "Playwrite MX Guides", cursive;
+            font-size: 38px;
+            color: var(--mist);
+            letter-spacing: 0.05em;
+            opacity: 0;
+            animation: loaderFadeIn 0.8s ease 0.2s forwards;
+        }
+
+        .loader-line-track {
+            width: 160px;
+            height: 1px;
+            background: rgba(255,255,255,0.1);
+            overflow: hidden;
+        }
+
+        .loader-line-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--sage);
+            animation: loaderLine 1.2s cubic-bezier(0.77,0,0.18,1) 0.4s forwards;
+        }
+
+        .loader-sub {
+            font-size: 12px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.2);
+            opacity: 0;
+            animation: loaderFadeIn 0.6s ease 0.6s forwards;
+        }
+
+        @keyframes loaderFadeIn {
+            to { opacity: 1; }
+        }
+
+        @keyframes loaderLine {
+            to { width: 100%; }
+        }
+
+        /* ── NAV ── */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 24px 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        nav.scrolled {
+            background: rgba(245,240,232,0.92);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 1px 0 rgba(66,67,64,0.08);
+        }
+
+        .nav-logo {
+            font-family: "Playwrite MX Guides", cursive;
+            font-size: 22px;
+            color: var(--deep);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 300;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--deep);
+            opacity: 0.6;
+            transition: opacity 0.25s ease;
+        }
+
+        .nav-links a:hover { opacity: 1; }
+
+        /* Hamburger */
+        .nav-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 4px;
+            z-index: 200;
+        }
+
+        .nav-toggle span {
+            display: block;
+            width: 24px;
+            height: 1.5px;
+            background: var(--deep);
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .nav-toggle.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+        .nav-toggle.open span:nth-child(2) { opacity: 0; }
+        .nav-toggle.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+        /* Mobile menu */
+        .nav-mobile {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: var(--cream);
+            z-index: 150;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+        }
+
+        .nav-mobile.open { display: flex; }
+
+        .nav-mobile a {
+            text-decoration: none;
+            font-family: "Playwrite MX Guides", cursive;
+            font-size: 28px;
+            color: var(--deep);
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .nav-mobile a:hover { opacity: 1; }
+
+        /* ── HERO ── */
+        #hero {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+        }
+
+        .hero-left {
+            background: var(--deep);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 80px 64px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-left::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url('https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=800&q=80') center/cover no-repeat;
+            opacity: 0.18;
+        }
+
+        .hero-tag {
+            font-size: 11px;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: var(--mist);
+            opacity: 0;
+            margin-bottom: 24px;
+            position: relative;
+            z-index: 1;
+            transform: translateY(20px);
+            animation: revealUp 0.7s ease 1.6s forwards;
+        }
+
+        .hero-title {
+            font-family: "Playwrite MX Guides", cursive;
+            font-size: clamp(42px, 5vw, 72px);
+            color: var(--cream);
+            line-height: 1.15;
+            position: relative;
+            z-index: 1;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: revealUp 0.8s ease 1.8s forwards;
+        }
+
+        .hero-sub {
+            margin-top: 24px;
+            font-size: 17px;
+            font-weight: 300;
+            color: rgba(184,203,208,0.7);
+            line-height: 1.7;
+            max-width: 360px;
+            position: relative;
+            z-index: 1;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: revealUp 0.7s ease 2s forwards;
+        }
+
+        .hero-cta {
+            margin-top: 40px;
+            display: inline-block;
+            padding: 14px 40px;
+            border: 1px solid rgba(184,203,208,0.35);
+            color: var(--mist);
+            text-decoration: none;
+            font-size: 14px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            border-radius: 2px;
+            width: fit-content;
+            position: relative;
+            z-index: 1;
+            transition: background 0.3s, color 0.3s, border-color 0.3s;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: revealUp 0.7s ease 2.2s forwards;
+        }
+
+        .hero-cta:hover {
+            background: var(--mist);
+            color: var(--deep);
+            border-color: var(--mist);
+        }
+
+        .hero-right {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-right img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transform: scale(1.08);
+            animation: heroImgReveal 1.6s cubic-bezier(0.25,0.46,0.45,0.94) 1.2s forwards;
+            filter: saturate(0.85);
+        }
+
+        .hero-right-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to right, var(--deep) 0%, transparent 30%);
+        }
+
+        @keyframes heroImgReveal {
+            to { transform: scale(1); }
+        }
+
+        @keyframes revealUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── SECTIONS COMMUNES ── */
+        section {
+            padding: 120px 56px;
+        }
+
+        .section-label {
+            font-size: 11px;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: var(--moss);
+            opacity: 0.6;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-family: "Playwrite MX Guides", cursive;
+            font-size: clamp(32px, 3.5vw, 54px);
+            color: var(--deep);
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        .section-text {
+            font-size: 18px;
+            font-weight: 300;
+            color: var(--moss);
+            line-height: 1.75;
+            max-width: 520px;
+        }
+
+        /* ── SCROLL REVEAL ── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.35s; }
+        .reveal-delay-4 { transition-delay: 0.5s; }
+
+        /* ── ABOUT ── */
+        #about {
+            background: var(--mist);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+            padding: 120px 80px;
+        }
+
+        .about-img-wrap {
+            position: relative;
+        }
+
+        .about-img-wrap img {
+            width: 100%;
+            aspect-ratio: 3/4;
+            object-fit: cover;
+            display: block;
+            filter: saturate(0.8);
+        }
+
+        .about-img-accent {
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            width: 60%;
+            height: 60%;
+            border: 1px solid var(--moss);
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .about-year {
+            position: absolute;
+            top: 24px;
+            left: -40px;
+            writing-mode: vertical-rl;
+            font-size: 11px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--moss);
+            opacity: 0.5;
+        }
+
+        /* ── THE MENU ── */
+        #menu {
+            background: var(--cream);
+            padding: 120px 80px;
+        }
+
+        .menu-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-bottom: 72px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+        }
+
+        .menu-card {
+            background: var(--stone);
+            aspect-ratio: 3/4;
+            overflow: hidden;
+            position: relative;
+            cursor: default;
+        }
+
+        .menu-card:nth-child(2) { background: var(--sage); margin-top: 40px; }
+        .menu-card:nth-child(3) { background: var(--mist); margin-top: -40px; }
+
+        .menu-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            filter: saturate(0.75) brightness(0.85);
+            transition: transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94),
+                        filter 0.5s ease;
+        }
+
+        .menu-card:hover img {
+            transform: scale(1.06);
+            filter: saturate(1) brightness(0.9);
+        }
+
+        .menu-card-body {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 32px 28px;
+            background: linear-gradient(to top, rgba(66,67,64,0.85) 0%, transparent 100%);
+        }
+
+        .menu-card-num {
+            font-size: 11px;
+            letter-spacing: 0.25em;
+            color: rgba(255,255,255,0.4);
+            font-family: monospace;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .menu-card-name {
+            font-family: "Playwrite MX Guides", cursive;
+            font-size: 24px;
+            color: var(--cream);
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .menu-card-desc {
+            font-size: 14px;
+            color: rgba(245,240,232,0.6);
+            font-weight: 300;
+            line-height: 1.5;
+        }
+
+        /* ── EXPERIENCE ── */
+        #experience {
+            background: var(--deep);
+            padding: 120px 80px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        #experience .section-title { color: var(--cream); }
+        #experience .section-text  { color: rgba(184,203,208,0.65); }
+        #experience .section-label { color: var(--mist); }
+
+        .experience-img {
+            position: relative;
+        }
+
+        .experience-img img {
+            width: 100%;
+            aspect-ratio: 4/3;
+            object-fit: cover;
+            display: block;
+            filter: saturate(0.7);
+        }
+
+        .experience-stats {
+            position: absolute;
+            bottom: -32px;
+            left: -32px;
+            background: var(--sage);
+            padding: 28px 36px;
+            display: flex;
+            gap: 40px;
+        }
+
+        .stat-num {
+            font-family: "Playwrite MX Guides", cursive;
+            font-size: 36px;
+            color: var(--deep);
+            display: block;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--moss);
+            display: block;
+            margin-top: 6px;
+        }
+
+        /* ── TESTIMONIALS ── */
+        #testimonials {
+            background: var(--sage);
+            padding: 120px 80px;
+            text-align: center;
+        }
+
+        #testimonials .section-label,
+        #testimonials .section-title {
+            text-align: center;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            margin-top: 72px;
+        }
+
+        .testi-card {
+            background: rgba(245,240,232,0.5);
+            padding: 40px 36px;
+            text-align: left;
+            border-top: 2px solid var(--moss);
+            transition: background 0.3s;
+        }
+
+        .testi-card:hover {
+            background: rgba(245,240,232,0.8);
+        }
+
+        .testi-quote {
+            font-size: 17px;
+            font-weight: 300;
+            color: var(--deep);
+            line-height: 1.75;
+            font-style: italic;
+            margin-bottom: 28px;
+        }
+
+        .testi-author {
+            font-size: 13px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--moss);
+        }
+
+        /* ── GALERIE ── */
+        #galerie {
+            background: var(--cream);
+            padding: 120px 80px;
+        }
+
+        .galerie-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: 260px 260px;
+            gap: 4px;
+            margin-top: 64px;
+        }
+
+        .galerie-item {
+            overflow: hidden;
+            position: relative;
+        }
+
+        .galerie-item:first-child {
+            grid-column: span 2;
+            grid-row: span 2;
+        }
+
+        .galerie-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            filter: saturate(0.8);
+            transition: transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94),
+                        filter 0.5s ease;
+        }
+
+        .galerie-item:hover img {
+            transform: scale(1.05);
+            filter: saturate(1);
+        }
+
+        /* ── HORAIRES ── */
+        #horaires {
+            background: var(--stone);
+            padding: 100px 80px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: start;
+        }
+
+        .horaires-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            margin-top: 40px;
+        }
+
+        .horaire-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 0;
+            border-bottom: 1px solid rgba(66,67,64,0.15);
+            font-size: 17px;
+            font-weight: 300;
+            color: var(--deep);
+        }
+
+        .horaire-row:first-child { border-top: 1px solid rgba(66,67,64,0.15); }
+
+        .horaire-day { font-weight: 400; }
+        .horaire-time { color: var(--moss); }
+
+        .horaires-img img {
+            width: 100%;
+            aspect-ratio: 4/3;
+            object-fit: cover;
+            display: block;
+            filter: saturate(0.75);
+        }
+
+        /* ── CONTACT / FOOTER ── */
+        #contact {
+            background: var(--deep);
+            padding: 120px 80px 80px;
+            text-align: center;
+        }
+
+        #contact .section-label { color: var(--mist); text-align: center; }
+        #contact .section-title { color: var(--cream); text-align: center; margin: 0 auto 16px; }
+        #contact .section-text  { color: rgba(184,203,208,0.6); text-align: center; margin: 0 auto 56px; }
+
+        .contact-grid {
+            display: flex;
+            justify-content: center;
+            gap: 80px;
+            margin-bottom: 80px;
+        }
+
+        .contact-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .contact-item-label {
+            font-size: 11px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.25);
+        }
+
+        .contact-item-value {
+            font-size: 20px;
+            font-weight: 300;
+            color: var(--mist);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .contact-item-value:hover { color: white; }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding-top: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .footer-logo {
+            font-family: "Playwrite MX Guides", cursive;
+            font-size: 20px;
+            color: rgba(184,203,208,0.3);
+        }
+
+        .footer-copy {
+            font-size: 13px;
+            color: rgba(255,255,255,0.15);
+            letter-spacing: 0.08em;
+        }
+
+        /* ── SCROLL TO TOP ── */
+        .scroll-top {
+            position: fixed;
+            bottom: 36px;
+            right: 40px;
+            width: 44px;
+            height: 44px;
+            background: var(--moss);
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.3s, transform 0.3s, background 0.2s;
+            z-index: 50;
+        }
+
+        .scroll-top.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .scroll-top:hover { background: var(--deep); }
+
+        .scroll-top svg {
+            width: 16px;
+            height: 16px;
+            stroke: white;
+        }
+
+        /* ── HORIZONTAL LINE DECO ── */
+        .line-deco {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .line-deco::before {
+            content: '';
+            display: block;
+            width: 36px;
+            height: 1px;
+            background: var(--moss);
+            opacity: 0.5;
+        }
+
+        /* ══════════════════════════════════════
+           RESPONSIVE — TABLETTE (≤ 900px)
+        ══════════════════════════════════════ */
+        @media (max-width: 900px) {
+            nav {
+                padding: 20px 28px;
+            }
+
+            .nav-links { display: none; }
+            .nav-toggle { display: flex; }
+
+            /* Hero en colonne */
+            #hero {
+                grid-template-columns: 1fr;
+                min-height: 100svh;
+            }
+
+            .hero-right {
+                height: 45vh;
+                order: -1;
+            }
+
+            .hero-right-overlay {
+                background: linear-gradient(to bottom, transparent 40%, var(--deep) 100%);
+            }
+
+            .hero-left {
+                padding: 48px 32px 64px;
+                justify-content: flex-end;
+            }
+
+            .hero-sub { max-width: 100%; }
+
+            /* About en colonne */
+            #about {
+                grid-template-columns: 1fr;
+                gap: 40px;
+                padding: 80px 32px;
+            }
+
+            .about-year { display: none; }
+            .about-img-accent { display: none; }
+
+            .about-img-wrap img {
+                aspect-ratio: 4/3;
+            }
+
+            /* Menu */
+            #menu { padding: 80px 32px; }
+
+            .menu-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+                margin-bottom: 48px;
+            }
+
+            .menu-header .section-text {
+                text-align: left !important;
+                max-width: 100% !important;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+                gap: 4px;
+            }
+
+            .menu-card { aspect-ratio: 4/3; }
+            .menu-card:nth-child(2) { margin-top: 0; }
+            .menu-card:nth-child(3) { margin-top: 0; }
+
+            /* Experience */
+            #experience {
+                grid-template-columns: 1fr;
+                padding: 80px 32px;
+                gap: 60px;
+            }
+
+            .experience-stats {
+                position: static;
+                margin-top: 20px;
+            }
+
+            /* Testimonials */
+            #testimonials {
+                padding: 80px 32px;
+            }
+
+            .testimonials-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                margin-top: 48px;
+            }
+
+            /* Galerie */
+            #galerie {
+                padding: 80px 32px;
+            }
+
+            .galerie-grid {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: auto;
+                gap: 4px;
+            }
+
+            .galerie-item:first-child {
+                grid-column: span 2;
+                grid-row: span 1;
+                aspect-ratio: 16/9;
+            }
+
+            .galerie-item {
+                aspect-ratio: 1/1;
+            }
+
+            /* Horaires */
+            #horaires {
+                grid-template-columns: 1fr;
+                padding: 80px 32px;
+                gap: 48px;
+            }
+
+            /* Contact */
+            #contact {
+                padding: 80px 32px 60px;
+            }
+
+            .contact-grid {
+                flex-direction: column;
+                gap: 36px;
+                align-items: center;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+
+            /* Sections génériques */
+            section { padding: 80px 32px; }
+        }
+
+        /* ══════════════════════════════════════
+           RESPONSIVE — MOBILE (≤ 540px)
+        ══════════════════════════════════════ */
+        @media (max-width: 540px) {
+            nav { padding: 18px 20px; }
+
+            .nav-logo { font-size: 18px; }
+
+            .hero-right { height: 38vh; }
+
+            .hero-left { padding: 36px 20px 56px; }
+
+            .hero-title { font-size: clamp(34px, 9vw, 48px); }
+
+            .hero-sub { font-size: 15px; }
+
+            .hero-cta {
+                padding: 12px 28px;
+                font-size: 13px;
+            }
+
+            #about { padding: 64px 20px; }
+
+            #menu { padding: 64px 20px; }
+
+            .menu-card-name { font-size: 20px; }
+
+            #experience { padding: 64px 20px; gap: 48px; }
+
+            .experience-stats {
+                padding: 20px 24px;
+                gap: 28px;
+            }
+
+            .stat-num { font-size: 28px; }
+
+            #testimonials { padding: 64px 20px; }
+
+            .testi-card { padding: 28px 24px; }
+
+            .testi-quote { font-size: 15px; }
+
+            #galerie { padding: 64px 20px; }
+
+            .galerie-grid {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto;
+            }
+
+            .galerie-item:first-child {
+                grid-column: span 1;
+                aspect-ratio: 4/3;
+            }
+
+            .galerie-item { aspect-ratio: 4/3; }
+
+            #horaires { padding: 64px 20px; gap: 40px; }
+
+            .horaire-row { font-size: 15px; }
+
+            #contact { padding: 64px 20px 48px; }
+
+            .contact-item-value { font-size: 17px; }
+
+            .scroll-top {
+                bottom: 20px;
+                right: 20px;
+            }
+
+            section { padding: 64px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+    <div class="loader-name">Ravinahitra</div>
+    <div class="loader-line-track">
+        <div class="loader-line-fill"></div>
+    </div>
+    <div class="loader-sub">Salon de Thé</div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+    <a href="#hero" class="nav-logo">Ravinahitra</a>
+    <ul class="nav-links">
+        <li><a href="#about">L'histoire</a></li>
+        <li><a href="#menu">Les thés</a></li>
+        <li><a href="#experience">L'expérience</a></li>
+        <li><a href="#horaires">Horaires</a></li>
+        <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="nav-toggle" id="navToggle" aria-label="Ouvrir le menu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+</nav>
+
+<!-- MENU MOBILE -->
+<div class="nav-mobile" id="navMobile">
+    <a href="#about" class="nav-mobile-link">L'histoire</a>
+    <a href="#menu" class="nav-mobile-link">Les thés</a>
+    <a href="#experience" class="nav-mobile-link">L'expérience</a>
+    <a href="#horaires" class="nav-mobile-link">Horaires</a>
+    <a href="#contact" class="nav-mobile-link">Contact</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+    <div class="hero-left">
+        <p class="hero-tag">Salon de Thé — Depuis 2018</p>
+        <h1 class="hero-title">L'art du thé,<br>une pause<br>hors du temps</h1>
+        <p class="hero-sub">Un lieu de sérénité où chaque tasse est une invitation au silence et à la douceur.</p>
+        <a href="#menu" class="hero-cta">Découvrir nos thés</a>
+    </div>
+    <div class="hero-right">
+        <img src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=900&q=85" alt="Thé japonais">
+        <div class="hero-right-overlay"></div>
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+    <div class="about-img-wrap reveal">
+        <span class="about-year">Fondé en 2018</span>
+        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=700&q=80" alt="Intérieur du salon">
+        <div class="about-img-accent"></div>
+    </div>
+    <div class="about-content">
+        <div class="reveal">
+            <div class="line-deco">
+                <p class="section-label">Notre histoire</p>
+            </div>
+            <h2 class="section-title">Un refuge<br>dans la ville</h2>
+        </div>
+        <p class="section-text reveal reveal-delay-2">
+            Ravinahitra est né d'une passion profonde pour les thés d'exception. Nichés au coeur de la ville, nous avons créé un espace où le temps ralentit, où chaque souffle devient une parenthèse de calme.
+        </p>
+        <p class="section-text reveal reveal-delay-3" style="margin-top: 20px;">
+            Nos thés sont sélectionnés à la source, auprès de jardins qui respectent la plante et le terroir. Chaque tasse raconte un voyage.
+        </p>
+    </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+    <div class="menu-header">
+        <div class="reveal">
+            <div class="line-deco">
+                <p class="section-label">Notre sélection</p>
+            </div>
+            <h2 class="section-title">Les thés<br>de la maison</h2>
+        </div>
+        <p class="section-text reveal reveal-delay-2" style="max-width: 320px; text-align: right;">
+            Des origines du monde entier, cueillis à la main, préparés avec soin.
+        </p>
+    </div>
+
+    <div class="menu-grid">
+        <div class="menu-card reveal reveal-delay-1">
+            <img src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=600&q=80" alt="Thé vert">
+            <div class="menu-card-body">
+                <span class="menu-card-num">01</span>
+                <span class="menu-card-name">Thé Vert</span>
+                <span class="menu-card-desc">Légèreté végétale, fraîcheur des jardins japonais.</span>
+            </div>
+        </div>
+        <div class="menu-card reveal reveal-delay-2">
+            <img src="https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=600&q=80" alt="Thé noir">
+            <div class="menu-card-body">
+                <span class="menu-card-num">02</span>
+                <span class="menu-card-name">Thé Noir</span>
+                <span class="menu-card-desc">Rondeur et caractère, chaleur des hauts plateaux.</span>
+            </div>
+        </div>
+        <div class="menu-card reveal reveal-delay-3">
+            <img src="https://images.unsplash.com/photo-1547592166-23ac45744acd?w=600&q=80" alt="Infusions">
+            <div class="menu-card-body">
+                <span class="menu-card-num">03</span>
+                <span class="menu-card-name">Infusions</span>
+                <span class="menu-card-desc">Fleurs, plantes et épices — douceur sans théine.</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+    <div>
+        <div class="reveal">
+            <div class="line-deco">
+                <p class="section-label" style="color: var(--mist);">L'expérience</p>
+            </div>
+            <h2 class="section-title" style="color: var(--cream);">Plus qu'une tasse,<br>un moment</h2>
+        </div>
+        <p class="section-text reveal reveal-delay-2">
+            Chaque visite chez Ravinahitra est pensée comme une cérémonie. L'espace, la lumière, le silence, la musique douce — tout est conçu pour que vous posiez les épaules.
+        </p>
+        <p class="section-text reveal reveal-delay-3" style="margin-top: 20px;">
+            Nos hôtes vous guident dans le choix de votre thé selon vos envies du moment. Une attention personnelle, sans jamais brusquer.
+        </p>
+    </div>
+    <div class="experience-img reveal reveal-delay-2">
+        <img src="https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?w=700&q=80" alt="Cérémonie du thé">
+        <div class="experience-stats">
+            <div>
+                <span class="stat-num">40+</span>
+                <span class="stat-label">Références</span>
+            </div>
+            <div>
+                <span class="stat-num">6</span>
+                <span class="stat-label">Ans d'histoire</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+    <div class="reveal">
+        <div class="line-deco" style="justify-content: center;">
+            <p class="section-label">Ils nous ont visités</p>
+        </div>
+        <h2 class="section-title">Ce qu'ils<br>en disent</h2>
+    </div>
+    <div class="testimonials-grid">
+        <div class="testi-card reveal reveal-delay-1">
+            <p class="testi-quote">Un endroit hors du temps. Le thé était parfait, le service discret et attentionné. Je reviendrai certainement.</p>
+            <span class="testi-author">— Miriam L.</span>
+        </div>
+        <div class="testi-card reveal reveal-delay-2">
+            <p class="testi-quote">La sélection de thés est impressionnante. J'ai découvert un Darjeeling first flush qui a changé ma façon de voir le thé.</p>
+            <span class="testi-author">— Thomas R.</span>
+        </div>
+        <div class="testi-card reveal reveal-delay-3">
+            <p class="testi-quote">Une parenthèse nécessaire dans ma semaine. L'atmosphère est apaisante, presque méditative. Merci Ravinahitra.</p>
+            <span class="testi-author">— Soa A.</span>
+        </div>
+    </div>
+</section>
+
+<!-- GALERIE -->
+<section id="galerie">
+    <div class="reveal">
+        <div class="line-deco">
+            <p class="section-label">Galerie</p>
+        </div>
+        <h2 class="section-title">L'espace<br>en images</h2>
+    </div>
+    <div class="galerie-grid">
+        <div class="galerie-item reveal">
+            <img src="https://images.unsplash.com/photo-1563822249366-3efb23b8e0c9?w=800&q=80" alt="Salon principal">
+        </div>
+        <div class="galerie-item reveal reveal-delay-1">
+            <img src="https://images.unsplash.com/photo-1541167760496-1628856ab772?w=500&q=80" alt="Tasse de thé">
+        </div>
+        <div class="galerie-item reveal reveal-delay-2">
+            <img src="https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=500&q=80" alt="Thé en préparation">
+        </div>
+        <div class="galerie-item reveal reveal-delay-1">
+            <img src="https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=500&q=80" alt="Pâtisseries">
+        </div>
+        <div class="galerie-item reveal reveal-delay-3">
+            <img src="https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=500&q=80" alt="Feuilles de thé">
+        </div>
+    </div>
+</section>
+
+<!-- HORAIRES -->
+<section id="horaires">
+    <div>
+        <div class="reveal">
+            <div class="line-deco">
+                <p class="section-label">Nous trouver</p>
+            </div>
+            <h2 class="section-title">Horaires<br>et adresse</h2>
+        </div>
+        <div class="horaires-list reveal reveal-delay-1">
+            <div class="horaire-row">
+                <span class="horaire-day">Lundi — Mardi</span>
+                <span class="horaire-time">Fermé</span>
+            </div>
+            <div class="horaire-row">
+                <span class="horaire-day">Mercredi — Vendredi</span>
+                <span class="horaire-time">10h — 19h</span>
+            </div>
+            <div class="horaire-row">
+                <span class="horaire-day">Samedi</span>
+                <span class="horaire-time">9h — 20h</span>
+            </div>
+            <div class="horaire-row">
+                <span class="horaire-day">Dimanche</span>
+                <span class="horaire-time">10h — 18h</span>
+            </div>
+        </div>
+        <p class="section-text reveal reveal-delay-2" style="margin-top: 32px; font-size: 16px;">
+            12 rue des Jardins, Antananarivo<br>Réservations sur appel ou par message.
+        </p>
+    </div>
+    <div class="horaires-img reveal reveal-delay-2">
+        <img src="https://images.unsplash.com/photo-1600093463592-8e36ae95ef56?w=700&q=80" alt="Devanture du salon">
+    </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+    <div class="reveal">
+        <div class="line-deco" style="justify-content: center;">
+            <p class="section-label">Nous écrire</p>
+        </div>
+        <h2 class="section-title">Venez<br>nous voir</h2>
+        <p class="section-text">Une réservation, une question, une envie — nous répondons avec plaisir.</p>
+    </div>
+    <div class="contact-grid reveal reveal-delay-2">
+        <div class="contact-item">
+            <span class="contact-item-label">Téléphone</span>
+            <a href="tel:+261345159568" class="contact-item-value">+261 34 515 95 68</a>
+        </div>
+        <div class="contact-item">
+            <span class="contact-item-label">Email</span>
+            <a href="mailto:ravinahitra@salon.mg" class="contact-item-value">ravinahitra@salon.mg</a>
+        </div>
+        <div class="contact-item">
+            <span class="contact-item-label">Adresse</span>
+            <span class="contact-item-value">12 rue des Jardins, Tana</span>
+        </div>
+    </div>
+    <div class="footer-bottom reveal reveal-delay-3">
+        <span class="footer-logo">Ravinahitra</span>
+        <span class="footer-copy">2024 — Salon de Thé Ravinahitra. Tous droits réservés.</span>
+    </div>
+</section>
+
+<!-- SCROLL TOP -->
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 19V5M5 12l7-7 7 7"/>
+    </svg>
+</button>
+
+<script>
+    // LOADER
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            document.getElementById('loader').classList.add('done');
+        }, 1600);
+    });
+
+    // NAV SCROLL
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        navbar.classList.toggle('scrolled', window.scrollY > 60);
+        document.getElementById('scrollTop').classList.toggle('visible', window.scrollY > 400);
+    });
+
+    // HAMBURGER
+    const navToggle = document.getElementById('navToggle');
+    const navMobile = document.getElementById('navMobile');
+
+    navToggle.addEventListener('click', () => {
+        const isOpen = navMobile.classList.toggle('open');
+        navToggle.classList.toggle('open', isOpen);
+        document.body.style.overflow = isOpen ? 'hidden' : '';
+    });
+
+    // Fermer le menu mobile au clic sur un lien
+    document.querySelectorAll('.nav-mobile-link').forEach(link => {
+        link.addEventListener('click', () => {
+            navMobile.classList.remove('open');
+            navToggle.classList.remove('open');
+            document.body.style.overflow = '';
+        });
+    });
+
+    // SCROLL REVEAL
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+
+    reveals.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
